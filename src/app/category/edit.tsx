@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useDb } from '@/db/hooks';
 import { createCategory, deleteCategory, getCategory, updateCategory } from '@/db/repo';
@@ -11,6 +11,7 @@ import { createdCategoryStore } from '@/state/store';
 import { AppText, Button, SectionHeader, TextField, tap } from '@/ui/primitives';
 import { Header, Screen } from '@/ui/screen';
 import { space, useTheme } from '@/ui/theme';
+import { alert } from '@/ui/alert';
 
 export default function CategoryEditScreen() {
   const theme = useTheme();
@@ -33,7 +34,7 @@ export default function CategoryEditScreen() {
 
   const save = async () => {
     const trimmed = name.trim();
-    if (!trimmed) return Alert.alert(t('exerciseForm.nameRequired'), t('categoryForm.nameRequiredMessage'));
+    if (!trimmed) return alert(t('exerciseForm.nameRequired'), t('categoryForm.nameRequiredMessage'));
     setSaving(true);
     try {
       if (editingId != null) {
@@ -44,7 +45,7 @@ export default function CategoryEditScreen() {
       }
       router.back();
     } catch (error) {
-      Alert.alert(t('common.couldNotSave'), error instanceof Error ? error.message : String(error));
+      alert(t('common.couldNotSave'), error instanceof Error ? error.message : String(error));
     } finally {
       setSaving(false);
     }
@@ -52,7 +53,7 @@ export default function CategoryEditScreen() {
 
   const remove = () => {
     if (editingId == null) return;
-    Alert.alert(t('common.deleteNamed', { name }), t('categoryForm.deleteMessage'), [
+    alert(t('common.deleteNamed', { name }), t('categoryForm.deleteMessage'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('common.delete'),
@@ -62,7 +63,7 @@ export default function CategoryEditScreen() {
             await deleteCategory(db, editingId);
             router.dismissAll();
           } catch (error) {
-            Alert.alert(t('categoryForm.notEmpty'), error instanceof Error ? error.message : String(error));
+            alert(t('categoryForm.notEmpty'), error instanceof Error ? error.message : String(error));
           }
         },
       },

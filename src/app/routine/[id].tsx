@@ -1,16 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DraggableList } from '@/components/draggable-list';
@@ -39,6 +30,7 @@ import { useActionSheet } from '@/ui/action-sheet';
 import { AppText, Button, Checkbox, Dot, EmptyState, IconButton, tap } from '@/ui/primitives';
 import { Header, Screen } from '@/ui/screen';
 import { radius, space, useTheme } from '@/ui/theme';
+import { alert } from '@/ui/alert';
 
 export default function RoutineEditorScreen() {
   const theme = useTheme();
@@ -124,7 +116,7 @@ export default function RoutineEditorScreen() {
           icon: 'trash',
           destructive: true,
           onPress: () =>
-            Alert.alert(t('common.deleteNamed', { name: data.routine.name }), t('routines.deleteMessage'), [
+            alert(t('common.deleteNamed', { name: data.routine.name }), t('routines.deleteMessage'), [
               { text: t('common.cancel'), style: 'cancel' },
               {
                 text: t('common.delete'),

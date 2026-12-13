@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
 
 import { useDb } from '@/db/hooks';
 import { deleteEntries, moveBlock, unlinkEntries } from '@/db/repo';
 import type { DayEntry } from '@/domain/types';
 import { useT } from '@/i18n';
 import { useActionSheet } from '@/ui/action-sheet';
+import { alert } from '@/ui/alert';
 
 /** Context menu for an exercise inside a workout (long-press on the day log, "…" on the tracker). */
 export function useEntryActions() {
@@ -22,7 +22,7 @@ export function useEntryActions() {
       remove();
       return;
     }
-    Alert.alert(
+    alert(
       t('entry.removeTitle', { name: entry.exercise.name }),
       t('entry.removeMessage', { sets: tn('common.loggedSets', entry.sets.length) }),
       [

@@ -1,10 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
-import { File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { useState, type ReactNode } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { exportBackup, importBackup } from '@/db/backup';
 import { useDb, useLiveQuery } from '@/db/hooks';
@@ -17,6 +15,8 @@ import { useActionSheet } from '@/ui/action-sheet';
 import { AppText, Card, Chip, Divider, IconButton, ListRow, SectionHeader, Switch } from '@/ui/primitives';
 import { Screen } from '@/ui/screen';
 import { radius, space, useTheme } from '@/ui/theme';
+import { alert } from '@/ui/alert';
+import { readPickedFile, saveBackupFile } from '@/ui/backup-file';
 
 const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
 
@@ -49,20 +49,10 @@ export default function SettingsScreen() {
     setBusy('export');
     try {
       const json = await exportBackup(db);
-      const file = new File(Paths.cache, `forge-backup-${todayKey()}.json`);
-      file.create({ overwrite: true });
-      await file.write(json);
-      if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert(t('settings.sharingUnavailable'), t('settings.sharingUnavailableMessage'));
-        return;
-      }
-      await Sharing.shareAsync(file.uri, {
-        mimeType: 'application/json',
-        UTI: 'public.json',
-        dialogTitle: t('settings.saveBackup'),
-      });
+      const shared = await saveBackupFile(json, `forge-backup-${todayKey()}.json`, t('settings.saveBackup'));
+      if (!shared) alert(t('settings.sharingUnavailable'), t('settings.sharingUnavailableMessage'));
     } catch (error) {
-      Alert.alert(t('settings.exportFailed'), error instanceof Error ? error.message : String(error));
+      alert(t('settings.exportFailed'), error instanceof Error ? error.message : String(error));
     } finally {
       setBusy(null);
     }
@@ -76,10 +66,10 @@ export default function SettingsScreen() {
     if (result.canceled) return;
     const asset = result.assets[0];
     if (asset.size != null && asset.size > MAX_BACKUP_BYTES) {
-      Alert.alert(t('settings.fileTooLarge'), t('settings.fileTooLargeMessage'));
+      alert(t('settings.fileTooLarge'), t('settings.fileTooLargeMessage'));
       return;
     }
-    Alert.alert(t('settings.replaceTitle'), t('settings.replaceMessage'), [
+    alert(t('settings.replaceTitle'), t('settings.replaceMessage'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('settings.replace'),
@@ -87,9 +77,9 @@ export default function SettingsScreen() {
         onPress: async () => {
           setBusy('import');
           try {
-            const text = await new File(asset.uri).text();
+            const text = await readPickedFile(asset);
             const res = await importBackup(db, text);
-            Alert.alert(
+            alert(
               t('settings.restored'),
               t('settings.restoredMessage', {
                 workouts: tn('common.workouts', res.workouts),
@@ -97,7 +87,7 @@ export default function SettingsScreen() {
               }),
             );
           } catch (error) {
-            Alert.alert(t('settings.importFailed'), error instanceof Error ? error.message : String(error));
+            alert(t('settings.importFailed'), error instanceof Error ? error.message : String(error));
           } finally {
             setBusy(null);
           }

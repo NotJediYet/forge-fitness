@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useDb, useLiveQuery } from '@/db/hooks';
 import {
@@ -22,6 +22,7 @@ import { createdCategoryStore } from '@/state/store';
 import { AppText, Button, Chip, IconButton, SectionHeader, TextField, tap } from '@/ui/primitives';
 import { Header, Screen } from '@/ui/screen';
 import { radius, space, useTheme } from '@/ui/theme';
+import { alert } from '@/ui/alert';
 
 const COMMON_TYPES: ExerciseType[] = ['weight_reps', 'distance_time'];
 
@@ -73,9 +74,8 @@ export default function ExerciseEditScreen() {
 
   const save = async (addAnother: boolean) => {
     const trimmed = name.trim();
-    if (!trimmed) return Alert.alert(t('exerciseForm.nameRequired'), t('exerciseForm.nameRequiredMessage'));
-    if (categoryId == null)
-      return Alert.alert(t('exerciseForm.categoryRequired'), t('exerciseForm.categoryRequiredMessage'));
+    if (!trimmed) return alert(t('exerciseForm.nameRequired'), t('exerciseForm.nameRequiredMessage'));
+    if (categoryId == null) return alert(t('exerciseForm.categoryRequired'), t('exerciseForm.categoryRequiredMessage'));
     const input = {
       name: trimmed,
       categoryId,
@@ -97,7 +97,7 @@ export default function ExerciseEditScreen() {
         router.back();
       }
     } catch (error) {
-      Alert.alert(t('common.couldNotSave'), error instanceof Error ? error.message : String(error));
+      alert(t('common.couldNotSave'), error instanceof Error ? error.message : String(error));
     } finally {
       setSaving(false);
     }
@@ -106,7 +106,7 @@ export default function ExerciseEditScreen() {
   const confirmDelete = async () => {
     if (editingId == null) return;
     const usage = await getExerciseUsage(db, editingId);
-    Alert.alert(
+    alert(
       t('common.deleteNamed', { name }),
       usage.sets > 0
         ? t('exerciseForm.deleteWithHistory', {

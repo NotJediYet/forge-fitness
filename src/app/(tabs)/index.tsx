@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BlockCard } from '@/components/block-card';
 import { DraggableList } from '@/components/draggable-list';
@@ -19,6 +19,7 @@ import { useActionSheet } from '@/ui/action-sheet';
 import { AppText, Button, Dot, EmptyState, IconButton, tap } from '@/ui/primitives';
 import { Screen } from '@/ui/screen';
 import { radius, space, useTheme } from '@/ui/theme';
+import { alert } from '@/ui/alert';
 
 export default function WorkoutScreen() {
   const theme = useTheme();
@@ -85,7 +86,7 @@ export default function WorkoutScreen() {
                 icon: 'trash' as const,
                 destructive: true,
                 onPress: () =>
-                  Alert.alert(t('workout.clearTitle'), t('workout.clearMessage', { day: relativeDayLabel(date) }), [
+                  alert(t('workout.clearTitle'), t('workout.clearMessage', { day: relativeDayLabel(date) }), [
                     { text: t('common.cancel'), style: 'cancel' },
                     { text: t('common.clear'), style: 'destructive', onPress: () => clearDay(db, date) },
                   ]),

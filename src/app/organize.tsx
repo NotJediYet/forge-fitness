@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useDb, useLiveQuery } from '@/db/hooks';
@@ -13,6 +13,7 @@ import { useT } from '@/i18n';
 import { AppText, Button, Checkbox, Dot, EmptyState, IconButton, tap } from '@/ui/primitives';
 import { Header, Screen } from '@/ui/screen';
 import { radius, space, useTheme } from '@/ui/theme';
+import { alert } from '@/ui/alert';
 
 /** Reorder a day's exercises and group/ungroup supersets. */
 export default function OrganizeScreen() {
@@ -46,7 +47,7 @@ export default function OrganizeScreen() {
   };
   const remove = () => {
     const sets = selectedEntries.reduce((a, e) => a + e.sets.length, 0);
-    Alert.alert(
+    alert(
       t('organize.removeTitle', { exercises: tn('common.exercises', selected.length) }),
       sets ? t('organize.removeMessage', { sets: tn('common.loggedSets', sets) }) : undefined,
       [

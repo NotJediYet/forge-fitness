@@ -3,7 +3,6 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -53,6 +52,7 @@ import { useRestTimerActions } from '@/state/timer';
 import { AppText, Button, Card, EmptyState, IconButton, Segmented, tap } from '@/ui/primitives';
 import { Header, Screen } from '@/ui/screen';
 import { radius, space, useTheme } from '@/ui/theme';
+import { alert } from '@/ui/alert';
 
 type Tab = 'track' | 'history' | 'graph' | 'records';
 type Inputs = Record<SetField, string>;
@@ -169,7 +169,7 @@ export default function TrackScreen() {
   };
 
   const invalid = (message: string): null => {
-    Alert.alert(t('track.checkValues'), message);
+    alert(t('track.checkValues'), message);
     return null;
   };
 

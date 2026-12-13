@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useDb, useLiveQuery } from '@/db/hooks';
 import { getDay } from '@/db/repo';
@@ -15,6 +15,7 @@ import { useSettings } from '@/state/settings';
 import { AppText, Button, Card, Dot, EmptyState, Switch, TextField } from '@/ui/primitives';
 import { Header, Screen } from '@/ui/screen';
 import { radius, space, useTheme } from '@/ui/theme';
+import { alert } from '@/ui/alert';
 
 /** The heaviest set (or the first one for exercises without weight) — used as the routine target. */
 function topSet(sets: WorkoutSet[]): WorkoutSet | null {
@@ -57,7 +58,7 @@ export default function SaveRoutineScreen() {
 
   const save = async () => {
     const trimmed = shownName.trim();
-    if (!trimmed) return Alert.alert(t('exerciseForm.nameRequired'), t('saveRoutine.nameRequiredMessage'));
+    if (!trimmed) return alert(t('exerciseForm.nameRequired'), t('saveRoutine.nameRequiredMessage'));
     setBusy(true);
     try {
       const items: RoutineDraftItem[] = entries.map((e) => ({

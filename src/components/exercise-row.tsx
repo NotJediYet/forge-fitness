@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
 
 import { useDb } from '@/db/hooks';
 import { deleteExercise, getExerciseUsage } from '@/db/repo';
@@ -8,6 +7,7 @@ import type { ExerciseWithCategory } from '@/domain/types';
 import { useT } from '@/i18n';
 import { useActionSheet } from '@/ui/action-sheet';
 import { Dot, IconButton, ListRow } from '@/ui/primitives';
+import { alert } from '@/ui/alert';
 
 /** Library row with an overflow menu (edit / history / delete). */
 export function ExerciseRow({ exercise, showCategory }: { exercise: ExerciseWithCategory; showCategory?: boolean }) {
@@ -19,7 +19,7 @@ export function ExerciseRow({ exercise, showCategory }: { exercise: ExerciseWith
   const edit = () => router.push({ pathname: '/exercise/edit', params: { id: String(exercise.id) } });
   const remove = async () => {
     const usage = await getExerciseUsage(db, exercise.id);
-    Alert.alert(
+    alert(
       t('common.deleteNamed', { name: exercise.name }),
       usage.sets > 0
         ? t('exerciseForm.deleteWithHistory', {

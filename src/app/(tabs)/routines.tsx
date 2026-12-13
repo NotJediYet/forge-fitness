@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useDb, useLiveQuery } from '@/db/hooks';
 import {
@@ -19,6 +19,7 @@ import { useActionSheet } from '@/ui/action-sheet';
 import { AppText, Button, Card, Dot, EmptyState, IconButton } from '@/ui/primitives';
 import { Screen } from '@/ui/screen';
 import { space, useTheme } from '@/ui/theme';
+import { alert } from '@/ui/alert';
 
 export default function RoutinesScreen() {
   const db = useDb();
@@ -34,7 +35,7 @@ export default function RoutinesScreen() {
   const start = (routine: RoutineSummary) => {
     const run = async (date: string) => {
       if (routine.exerciseCount === 0) {
-        Alert.alert(t('routines.emptyTitle'), t('routines.emptyMessage'));
+        alert(t('routines.emptyTitle'), t('routines.emptyMessage'));
         return;
       }
       await startRoutine(db, routine.id, date);
@@ -71,7 +72,7 @@ export default function RoutinesScreen() {
           icon: 'trash',
           destructive: true,
           onPress: () =>
-            Alert.alert(t('common.deleteNamed', { name: routine.name }), t('routines.deleteMessage'), [
+            alert(t('common.deleteNamed', { name: routine.name }), t('routines.deleteMessage'), [
               { text: t('common.cancel'), style: 'cancel' },
               { text: t('common.delete'), style: 'destructive', onPress: () => deleteRoutine(db, routine.id) },
             ]),
